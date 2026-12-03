@@ -96,7 +96,12 @@ DATABASE_URL = os.environ.get("DATABASE_URL")
 if DATABASE_URL:
     DATABASES = {
         "default": dj_database_url.parse(
-            DATABASE_URL, conn_max_age=600, ssl_require=not DEBUG
+            # serverless: close the connection after every request so the Vercel
+            # function never reuses a stale Neon / PgBouncer socket
+            DATABASE_URL,
+            conn_max_age=0,
+            conn_health_checks=True,
+            ssl_require=not DEBUG,
         )
     }
 else:
