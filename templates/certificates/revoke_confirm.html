@@ -1,0 +1,21 @@
+{% extends "core/base.html" %}
+{% block title %}Revoke Certificate{% endblock %}
+{% block content %}
+<div class="card card-narrow">
+    <h3>Revoke certificate</h3>
+    <p>Revoking is recorded permanently on the ledger and anyone verifying this credential will see it as revoked.</p>
+    <dl class="details mb-3">
+        <dt>Certificate</dt><dd>{{ certificate.certificate_id }}</dd>
+        <dt>Title</dt><dd>{{ certificate.title }}</dd>
+        <dt>Holder</dt><dd>{{ certificate.student_name }}</dd>
+    </dl>
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% include "partials/form_fields.html" %}
+        <div class="actions">
+            <button type="submit" class="btn-danger">Yes, revoke certificate</button>
+            <a href="{% url 'certificates:certificate_detail' certificate.id %}" class="btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

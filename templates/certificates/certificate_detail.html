@@ -1,0 +1,35 @@
+{% extends "core/base.html" %}
+{% block title %}{{ certificate.certificate_id }}{% endblock %}
+{% block content %}
+<div class="card">
+    <h3>{{ certificate.title }}</h3>
+    <div class="alert alert-{{ verify_result.tone }}"><strong>{{ verify_result.title }}</strong>{% if verify_result.message %} &mdash; {{ verify_result.message }}{% endif %}</div>
+    <dl class="details">
+        <dt>Certificate ID</dt><dd>{{ certificate.certificate_id }}</dd>
+        <dt>Verification code</dt><dd><code>{{ certificate.verification_code }}</code></dd>
+        <dt>Holder</dt><dd>{{ certificate.student_name }}</dd>
+        <dt>Institution</dt><dd>{{ certificate.institution }}</dd>
+        <dt>Award type</dt><dd>{{ certificate.award_type }}</dd>
+        <dt>Field of study</dt><dd>{{ certificate.field_of_study|default:"Not specified" }}</dd>
+        <dt>Grade</dt><dd>{{ certificate.grade|default:"Not specified" }}</dd>
+        <dt>GPA</dt><dd>{{ certificate.gpa|default_if_none:"N/A" }}</dd>
+        <dt>Issue date</dt><dd>{{ certificate.issue_date }}</dd>
+        {% if certificate.award_date %}<dt>Award date</dt><dd>{{ certificate.award_date }}</dd>{% endif %}
+        {% if certificate.expiry_date %}<dt>Expiry date</dt><dd>{{ certificate.expiry_date }}</dd>{% endif %}
+        <dt>Status</dt><dd><span class="status-badge {{ certificate.status_tone }}">{{ certificate.get_status_display }}</span></dd>
+        {% if certificate.status == "revoked" %}
+        <dt>Revoked</dt><dd>{{ certificate.revoked_at }}{% if certificate.revocation_reason %} &mdash; {{ certificate.revocation_reason }}{% endif %}</dd>
+        {% endif %}
+        <dt>Document hash</dt><dd><code>{{ certificate.document_hash|default:"—" }}</code></dd>
+        {% if certificate.block_index is not None %}<dt>Ledger block</dt><dd>#{{ certificate.block_index }}</dd>{% endif %}
+        {% if certificate.blockchain_tx_hash %}<dt>Transaction hash</dt><dd><code>{{ certificate.blockchain_tx_hash }}</code></dd>{% endif %}
+    </dl>
+    <div class="actions mt-4">
+        <a href="{% url 'core:verify_public' certificate.verification_code %}" class="btn-secondary" target="_blank" rel="noopener">Public verification page</a>
+        {% if user.is_registrar and certificate.is_valid %}
+        <a href="{% url 'certificates:revoke_certificate' certificate.id %}" class="btn-danger">Revoke</a>
+        {% endif %}
+        <a href="{% url 'certificates:certificate_list' %}" class="btn-secondary">Back to list</a>
+    </div>
+</div>
+{% endblock %}

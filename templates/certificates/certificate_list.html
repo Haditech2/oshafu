@@ -1,0 +1,43 @@
+{% extends "core/base.html" %}
+{% block title %}Certificates{% endblock %}
+{% block content %}
+<div class="card">
+    <h3>{% if user.is_registrar %}All certificates{% else %}My certificates{% endif %}</h3>
+    <div class="actions mb-3" style="justify-content: space-between;">
+        <form method="get" class="form-inline">
+            <select name="status" aria-label="Filter by status" onchange="this.form.submit()">
+                <option value="">All statuses</option>
+                {% for value, label in statuses %}<option value="{{ value }}" {% if value == status %}selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+            <noscript><button type="submit" class="btn-secondary btn-small">Filter</button></noscript>
+        </form>
+        {% if user.is_registrar %}<a href="{% url 'certificates:issue_create' %}" class="btn-primary">Issue new</a>{% endif %}
+    </div>
+    <div class="table-wrap"><table>
+        <thead><tr><th>ID</th><th>Code</th><th>Holder</th><th>Institution</th><th>Title</th><th>Status</th><th>Issued</th><th></th></tr></thead>
+        <tbody>
+        {% for cert in certificates %}
+            <tr>
+                <td>{{ cert.certificate_id }}</td>
+                <td><code>{{ cert.verification_code }}</code></td>
+                <td>{{ cert.student_name }}</td>
+                <td>{{ cert.institution }}</td>
+                <td>{{ cert.title }}</td>
+                <td><span class="status-badge {{ cert.status_tone }}">{{ cert.get_status_display }}</span></td>
+                <td>{{ cert.issue_date }}</td>
+                <td><a href="{% url 'certificates:certificate_detail' cert.id %}">View</a></td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="8" class="text-center muted">No certificates found.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table></div>
+    {% if page_obj.has_other_pages %}
+    <div class="pagination">
+        {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}{% if status %}&status={{ status }}{% endif %}">&laquo; Previous</a>{% endif %}
+        <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}{% if status %}&status={{ status }}{% endif %}">Next &raquo;</a>{% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

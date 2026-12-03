@@ -1,0 +1,24 @@
+{% extends "core/base.html" %}
+{% block title %}Issue Certificate{% endblock %}
+{% block content %}
+<div class="card">
+    <h3>Issue new certificate</h3>
+    <p class="muted">The certificate is hashed and written to a newly mined ledger block.</p>
+    <form method="post" novalidate style="max-width: 800px;">
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+        {% if not form.fields.student.queryset.exists %}<div class="alert alert-warning">No student accounts exist yet. Students must register first.</div>{% endif %}
+        <div class="grid-2">
+        {% for field in form %}
+            <div class="field" {% if field.name == "notes" %}style="grid-column: 1 / -1"{% endif %}>
+                {{ field.label_tag }}
+                {{ field }}
+                {% if field.help_text %}<div class="help">{{ field.help_text }}</div>{% endif %}
+                {{ field.errors }}
+            </div>
+        {% endfor %}
+        </div>
+        <button type="submit" class="btn-primary">Issue certificate &amp; anchor to ledger</button>
+    </form>
+</div>
+{% endblock %}

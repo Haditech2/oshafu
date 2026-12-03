@@ -1,0 +1,56 @@
+{% extends "core/base.html" %}
+{% block title %}{% if user.is_authenticated %}Dashboard{% else %}Home{% endif %}{% endblock %}
+{% block content %}
+{% if user.is_authenticated %}
+<h2>Welcome, {{ user.full_name }}</h2>
+<p class="muted">{{ user.role_label }}{% if user.institution %} · {{ user.institution }}{% endif %}</p>
+<div class="grid mt-3">
+    <div class="card"><div class="stat-value">{{ total }}</div><div class="stat-label">Total certificates</div></div>
+    <div class="card stat-success"><div class="stat-value">{{ valid }}</div><div class="stat-label">Valid</div></div>
+    <div class="card stat-danger"><div class="stat-value">{{ revoked }}</div><div class="stat-label">Revoked</div></div>
+</div>
+
+{% if user.is_registrar %}
+<div class="card">
+    <h4>Issue a new certificate</h4>
+    <p>Create a credential and anchor it to the blockchain ledger.</p>
+    <a href="{% url 'certificates:issue_create' %}" class="btn-primary">Issue Certificate</a>
+</div>
+{% endif %}
+
+<div class="card">
+    <h4>Recent certificates</h4>
+    {% if recent %}
+    <div class="table-wrap"><table>
+        <thead><tr><th>ID</th><th>Holder</th><th>Title</th><th>Status</th></tr></thead>
+        <tbody>
+        {% for cert in recent %}
+            <tr>
+                <td><a href="{% url 'certificates:certificate_detail' cert.id %}">{{ cert.certificate_id }}</a></td>
+                <td>{{ cert.student_name }}</td>
+                <td>{{ cert.title }}</td>
+                <td><span class="status-badge {{ cert.status_tone }}">{{ cert.get_status_display }}</span></td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table></div>
+    {% else %}
+    <p class="muted">No certificates yet.</p>
+    {% endif %}
+</div>
+{% else %}
+<div class="card hero">
+    <h1>Verify an academic certificate</h1>
+    <p class="muted">{{ certchain_site_tagline }}. Every credential is anchored on a tamper-evident ledger.</p>
+    <form method="get" action="{% url 'core:verify' %}" class="form-inline" style="max-width: 560px; margin: 1.5rem auto 0;">
+        <input type="text" name="code" placeholder="Verification code" maxlength="24" required aria-label="Verification code">
+        <button type="submit" class="btn-primary">Verify</button>
+    </form>
+</div>
+<div class="grid">
+    <div class="card"><h4>Institutions</h4><p>Registrars issue and revoke credentials, each recorded as a ledger transaction.</p><a href="{% url 'accounts:login' %}">Sign in</a></div>
+    <div class="card"><h4>Graduates</h4><p>Hold your credentials and share a short verification code with anyone.</p><a href="{% url 'accounts:register' %}">Create an account</a></div>
+    <div class="card"><h4>Employers</h4><p>Check authenticity instantly &mdash; no account required.</p><a href="{% url 'core:about' %}">How it works</a></div>
+</div>
+{% endif %}
+{% endblock %}

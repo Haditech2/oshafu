@@ -1,0 +1,32 @@
+{% extends "core/base.html" %}
+{% block title %}Ledger Audit{% endblock %}
+{% block content %}
+<div class="card">
+    <h3>Blockchain integrity audit</h3>
+    <p>The whole ledger is recomputed on every visit: links, Merkle roots, hashes and proof of work.</p>
+    {% if report.length == 0 %}
+    <div class="alert">The ledger is empty. The genesis block is created when the first certificate is issued.</div>
+    {% elif report.valid %}
+    <div class="alert alert-success"><strong>All {{ report.length }} blocks verified.</strong> The ledger is intact.</div>
+    {% else %}
+    <div class="alert alert-danger">
+        <strong>{{ report.issues|length }} integrity issue{{ report.issues|length|pluralize }} detected:</strong>
+        <ul>{% for issue in report.issues %}<li>{{ issue }}</li>{% endfor %}</ul>
+    </div>
+    {% endif %}
+    <p class="muted">Algorithm: {{ report.algorithm }} · Chain height: {{ report.length }} · Head: <code>{{ report.head_hash }}</code></p>
+</div>
+{% if blocks %}
+<div class="card">
+    <h4>Blocks (newest first)</h4>
+    <div class="table-wrap"><table>
+        <thead><tr><th>#</th><th>Type</th><th>Hash</th><th>Time</th><th>Nonce</th></tr></thead>
+        <tbody>
+        {% for b in blocks %}
+            <tr><td>{{ b.index }}</td><td>{{ b.get_data_type_display }}</td><td><code>{{ b.short_hash }}</code></td><td>{{ b.timestamp|date:"Y-m-d H:i:s" }}</td><td>{{ b.nonce }}</td></tr>
+        {% endfor %}
+        </tbody>
+    </table></div>
+</div>
+{% endif %}
+{% endblock %}

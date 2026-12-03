@@ -1,0 +1,23 @@
+{% extends "core/base.html" %}
+{% block title %}About{% endblock %}
+{% block content %}
+<div class="card">
+    <h3>About {{ certchain_site_name }}</h3>
+    <p>{{ certchain_site_name }} is a blockchain-based academic certificate verification system. Every issued certificate is anchored to an append-only, hash-linked ledger, making tampering cryptographically detectable.</p>
+    <hr>
+    <h4>Key features</h4>
+    <ul>
+        <li><strong>Immutable ledger:</strong> every certificate is recorded on a proof-of-work chain.</li>
+        <li><strong>Cryptographic verification:</strong> public lookup by code with hash integrity checks.</li>
+        <li><strong>Revocation:</strong> institutions can withdraw credentials with an auditable trail.</li>
+        <li><strong>Role-based access:</strong> students, registrars, verifiers and administrators have distinct permissions.</li>
+    </ul>
+    <h4>How it works</h4>
+    <ol>
+        <li>A registrar issues a certificate, which writes a transaction to a newly mined block.</li>
+        <li>The certificate receives a verification code and a SHA-256 document fingerprint.</li>
+        <li>Verification recomputes the fingerprint and checks the anchoring block.</li>
+        <li>A revocation adds a new transaction to the chain; history is never rewritten.</li>
+    </ol>
+</div>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "core/base.html" %}
+{% block title %}Verify Certificate{% endblock %}
+{% block content %}
+<div class="card">
+    <h3>Verify by code</h3>
+    <p>Enter the verification code printed on the certificate.</p>
+    <form method="get" action="{% url 'core:verify' %}" class="form-inline">
+        <input type="text" name="code" value="{{ code }}" placeholder="e.g. A1B2C3D4E5F6" maxlength="24" required aria-label="Verification code">
+        <button type="submit" class="btn-primary">Verify</button>
+    </form>
+</div>
+
+{% if result %}
+<div class="card">
+    <div class="alert alert-{{ result.tone }}" role="status">
+        <strong>{{ result.title }}</strong>
+        {% if result.message %}<div>{{ result.message }}</div>{% endif %}
+    </div>
+    {% if result.certificate %}
+    {% with c=result.certificate %}
+    <dl class="details">
+        <dt>Certificate ID</dt><dd>{{ c.certificate_id }}</dd>
+        <dt>Holder</dt><dd>{{ c.student_name }}</dd>
+        <dt>Institution</dt><dd>{{ c.institution }}</dd>
+        <dt>Award</dt><dd>{{ c.title }}{% if c.field_of_study %} &mdash; {{ c.field_of_study }}{% endif %}</dd>
+        <dt>Status</dt><dd><span class="status-badge {{ result.outcome }}">{{ c.get_status_display }}</span></dd>
+        <dt>Issued</dt><dd>{{ c.issue_date }}</dd>
+        {% if c.block_index is not None %}<dt>Ledger block</dt><dd>#{{ c.block_index }}</dd>{% endif %}
+        <dt>Fingerprint</dt><dd><code>{{ c.document_hash }}</code></dd>
+    </dl>
+    {% endwith %}
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}
