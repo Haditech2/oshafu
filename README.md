@@ -55,10 +55,11 @@ In the Vercel project settings, add these environment variables:
   is not persistent, so the local SQLite database is only suitable for
   development.
 
-After the database is provisioned, apply the schema and create the
-administrator **against that database** before using the deployed site. The
-local SQLite data is not copied to Neon, so a deployed app has no accounts
-until you do this. Easiest on Windows:
+After the database is provisioned, the schema is applied automatically during
+the Vercel build (`vercel.json` runs `migrate`). You still need to create the
+administrator **against that database** before using the deployed site: the
+local SQLite data is not copied to Neon, so a deployed app has no accounts.
+Easiest on Windows:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\deploy_setup.ps1
