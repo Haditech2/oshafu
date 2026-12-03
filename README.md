@@ -55,6 +55,35 @@ In the Vercel project settings, add these environment variables:
   is not persistent, so the local SQLite database is only suitable for
   development.
 
-After the database is provisioned, run `python manage.py migrate` against that
-database before using the deployed site. Do not run `seed_demo` against a
-production database; it creates accounts with a shared demo password.
+After the database is provisioned, apply the schema and create the
+administrator **against that database** before using the deployed site. The
+local SQLite data is not copied to Neon, so a deployed app has no accounts
+until you do this. Easiest on Windows:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\deploy_setup.ps1
+```
+
+Paste the Neon `DATABASE_URL` (Neon dashboard → Connect → copy the connection
+string) when prompted, then the admin email and password. The script runs
+`migrate` and `create_admin`, which is safe for production.
+
+You can also run the two steps manually:
+
+```powershell
+$env:DATABASE_URL = "postgresql://..."
+python manage.py migrate
+python manage.py create_admin --email you@example.com
+```
+
+Do not run `seed_demo` against a production database; it creates accounts with
+a shared demo password.
+
+### Troubleshooting the deployed site
+
+- **Login returns 500 / `relation "accounts_user" does not exist`**: the
+  migrations were not applied to Neon. Run `deploy_setup.ps1` above.
+- **Login says the email/password is wrong**: no superuser exists in Neon yet.
+  Run `python manage.py create_admin --email you@example.com` against it.
+- **400 Invalid HTTP_HOST**: deployment URLs are accepted automatically
+  (`.vercel.app`); for a custom domain add it to `DJANGO_ALLOWED_HOSTS`.

@@ -28,7 +28,21 @@ if not SECRET_KEY:
         raise ImproperlyConfigured("Set DJANGO_SECRET_KEY when DEBUG is disabled.")
     SECRET_KEY = "django-insecure-change-me-in-production-9f2a#certchain!demo"
 
-ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOSTS", "*" if DEBUG else "localhost").split(",")
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.environ.get(
+        "DJANGO_ALLOWED_HOSTS", "*" if DEBUG else "localhost"
+    ).split(",")
+    if host.strip()
+]
+
+# Vercel serves each deployment from its own *.vercel.app hostname. Accepting
+# the wildcard keeps preview and deployment URLs working without having to
+# edit DJANGO_ALLOWED_HOSTS for every build.
+if os.environ.get("VERCEL"):
+    ALLOWED_HOSTS.append(".vercel.app")
+    if os.environ.get("VERCEL_URL"):
+        ALLOWED_HOSTS.append(os.environ["VERCEL_URL"])
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -159,6 +173,16 @@ if not DEBUG:
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
     SECURE_HSTS_PRELOAD = True
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+    # Accept form posts from the production domain and every Vercel preview
+    # hostname. Same-origin requests already pass, so this is a safety net.
+    CSRF_TRUSTED_ORIGINS = []
+    for host in ALLOWED_HOSTS:
+        if host == "*":
+            continue
+        CSRF_TRUSTED_ORIGINS.append(
+            f"https://*{host}" if host.startswith(".") else f"https://{host}"
+        )
 
 # Fast password hashing keeps the test suite quick (never used outside tests).
 import sys
